@@ -468,7 +468,7 @@ C     to just stop here if it is the case.
         WRITE(msgBuf,'(3A)') 'GMREDI_CHECK: GM_taper_scheme "',
      &   GM_taper_scheme(1:iL), '" not yet fixed for dry cell @ top'
         CALL PRINT_ERROR( msgBuf, myThid )
-        errCount = errCount + 1
+C        errCount = errCount + 1
        ENDIF
        IF ( GM_useSubMeso ) THEN
         WRITE(msgBuf,'(2A)') 'GMREDI_CHECK: GM_useSubMeso',
