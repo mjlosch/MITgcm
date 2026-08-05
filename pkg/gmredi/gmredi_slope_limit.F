@@ -125,8 +125,8 @@ C-   need to put this one in GM namelist :
       GM_bigSlope = 1. _d +02
 CEOP
 
-      smallNumberDr  = GM_Small_Number*rUnit2z(k)
       IF (kPos.EQ.3 ) THEN
+       smallNumberDr = GM_Small_Number*rVel2wUnit(k)
        GM_bigSlope   = GM_bigSlope*wUnit2rVel(k)
        maxSlopeSqr   = GM_maxSlope*GM_maxSlope
      &                *wUnit2rVel(k)*wUnit2rVel(k)
@@ -134,6 +134,7 @@ CEOP
      &                *wUnit2rVel(k)*wUnit2rVel(k)
        convSlopeUnit = rVel2wUnit(k)
       ELSE
+       smallNumberDr = GM_Small_Number*z2rUnit(k)
        GM_bigSlope   = GM_bigSlope*z2rUnit(k)
        maxSlopeSqr   = GM_maxSlope*GM_maxSlope
      &                *z2rUnit(k)*z2rUnit(k)

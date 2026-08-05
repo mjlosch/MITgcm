@@ -63,7 +63,7 @@ C     !LOCAL VARIABLES:
       _RL maxSlopeSqr
       _RL slopeCutoff
       _RL loc_maxSlope, loc_rMaxSlope
-      _RL smallNumberXY, smallNumberDr
+      _RL smallNumberSlp, smallNumberDr
       _RL fpi
       PARAMETER( fpi = PI )
       INTEGER i, j
@@ -78,10 +78,10 @@ CEOP
 
 C---+----1----+----2----+----3----+----4----+----5----+----6----+----7-|--+----|
 
-C     smallNumberXY/Dr are only needed for comparability with between
+C     smallNumberSlp/Dr are only needed for comparability with between
 C     z- and p-coordinate simulations
-      smallNumberXY = GM_Small_Number*wUnit2rVel(k)
-      smallNumberDr = GM_Small_Number*rUnit2z(k)
+      smallNumberSlp= GM_Small_Number*wUnit2rVel(k)
+      smallNumberDr = GM_Small_Number*rVel2wUnit(k)
       loc_maxSlope  = GM_maxSlope*wUnit2rVel(k)
       loc_rMaxSlope = GM_rMaxSlope*rVel2wUnit(k)
       slopeCutoff   = SQRT( GM_slopeSqCutoff )*wUnit2rVel(k)
@@ -116,7 +116,7 @@ C-- X-comp
 C-      Cox 1987 "Slope clipping"
         DO j=1-OLy,sNy+OLy
          DO i=1-OLx+1,sNx+OLx
-          dSigmaDrLtd(i,j) = GM_Small_Number
+          dSigmaDrLtd(i,j) = smallNumberDr
      &     + ABS(SlopeX(i,j))*loc_rMaxSlope
          ENDDO
         ENDDO
@@ -151,7 +151,7 @@ C-- Y-comp
 #endif /* ALLOW_AUTODIFF */
         DO j=1-OLy+1,sNy+OLy
          DO i=1-OLx,sNx+OLx
-          dSigmaDrLtd(i,j) = GM_Small_Number
+          dSigmaDrLtd(i,j) = smallNumberDr
      &     + ABS(SlopeY(i,j))*loc_rMaxSlope
          ENDDO
         ENDDO
@@ -274,7 +274,7 @@ C-      Simplest adiabatic tapering = Smax/Slope (linear)
           Smod = ABS(SlopeX(i,j))
           IF ( Smod .GT. loc_maxSlope .AND.
      &         Smod .LT. slopeCutoff )
-     &      taperX(i,j) = loc_maxSlope/(Smod+smallNumberXY)
+     &      taperX(i,j) = loc_maxSlope/(Smod+smallNumberSlp)
          ENDDO
         ENDDO
         DO j=1-OLy+1,sNy+OLy
@@ -282,7 +282,7 @@ C-      Simplest adiabatic tapering = Smax/Slope (linear)
           Smod = ABS(SlopeY(i,j))
           IF ( Smod .GT. loc_maxSlope .AND.
      &         Smod .LT. slopeCutoff )
-     &      taperY(i,j) = loc_maxSlope/(Smod+smallNumberXY)
+     &      taperY(i,j) = loc_maxSlope/(Smod+smallNumberSlp)
          ENDDO
         ENDDO
 
@@ -297,7 +297,7 @@ C-      Gerdes, Koberle and Willebrand, Clim. Dyn. 1991
           IF ( Smod .GT. loc_maxSlope .AND.
      &         Smod .LT. slopeCutoff )
      &      taperX(i,j) = maxSlopeSqr/
-     &           ( SlopeX(i,j)*SlopeX(i,j) + smallNumberXY )
+     &           ( SlopeX(i,j)*SlopeX(i,j) + smallNumberSlp )
          ENDDO
         ENDDO
         DO j=1-OLy+1,sNy+OLy
@@ -306,7 +306,7 @@ C-      Gerdes, Koberle and Willebrand, Clim. Dyn. 1991
           IF ( Smod .GT. loc_maxSlope .AND.
      &         Smod .LT. slopeCutoff )
      &      taperY(i,j) = maxSlopeSqr/
-     &           ( SlopeY(i,j)*SlopeY(i,j) + smallNumberXY )
+     &           ( SlopeY(i,j)*SlopeY(i,j) + smallNumberSlp )
          ENDDO
         ENDDO
 
