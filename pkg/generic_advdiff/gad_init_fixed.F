@@ -127,12 +127,14 @@ C-- Set Temp & Salt multi-Dim Advec. flag according to advection scheme used
       saltMultiDimAdvec = multiDimAdvection .AND. saltAdvection
       IF ( tempAdvScheme.EQ.ENUM_CENTERED_2ND
      & .OR.tempAdvScheme.EQ.ENUM_UPWIND_3RD
-     & .OR.tempAdvScheme.EQ.ENUM_CENTERED_4TH ) THEN
+     &     ) THEN
+CML     & .OR.tempAdvScheme.EQ.ENUM_CENTERED_4TH ) THEN
            tempMultiDimAdvec = .FALSE.
       ENDIF
       IF ( saltAdvScheme.EQ.ENUM_CENTERED_2ND
      & .OR.saltAdvScheme.EQ.ENUM_UPWIND_3RD
-     & .OR.saltAdvScheme.EQ.ENUM_CENTERED_4TH ) THEN
+     &     ) THEN
+CML     & .OR.saltAdvScheme.EQ.ENUM_CENTERED_4TH ) THEN
            saltMultiDimAdvec = .FALSE.
       ENDIF
 
@@ -147,12 +149,14 @@ C-- Set Temp & Salt Adams-Bashforth flag according to advection scheme used
       AdamsBashforth_S = .FALSE.
       IF ( tempAdvScheme.EQ.ENUM_CENTERED_2ND
      & .OR.tempAdvScheme.EQ.ENUM_UPWIND_3RD
-     & .OR.tempAdvScheme.EQ.ENUM_CENTERED_4TH ) THEN
+     &     ) THEN
+CML     & .OR.tempAdvScheme.EQ.ENUM_CENTERED_4TH ) THEN
            AdamsBashforthGt = tempStepping
       ENDIF
       IF ( saltAdvScheme.EQ.ENUM_CENTERED_2ND
      & .OR.saltAdvScheme.EQ.ENUM_UPWIND_3RD
-     & .OR.saltAdvScheme.EQ.ENUM_CENTERED_4TH ) THEN
+     &     ) THEN
+CML     & .OR.saltAdvScheme.EQ.ENUM_CENTERED_4TH ) THEN
            AdamsBashforthGs = saltStepping
       ENDIF
       IF ( .NOT.doAB_onGtGs ) THEN

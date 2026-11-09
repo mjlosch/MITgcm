@@ -1002,6 +1002,10 @@ C-    Compute vertical advective flux in the interior:
           CALL GAD_OS7MP_ADV_R(     bi,bj,k, deltaTLev(k),
      I              rTrans, wFld(1-OLx,1-OLy,k), localT3d,
      O              fVerT(1-OLx,1-OLy,kUp), myThid )
+         ELSEIF ( vertAdvecScheme.EQ.ENUM_CENTERED_4TH ) THEN
+          CALL GAD_C4_ADV_R(       bi,bj,k,
+     I              rTrans, localT3d,
+     O              fVerT(1-OLx,1-OLy,kUp), myThid )
 #ifndef ALLOW_AUTODIFF
          ELSEIF ( usePPMvertAdv .OR. usePQMvertAdv ) THEN
 C- copy level from 3d flux data

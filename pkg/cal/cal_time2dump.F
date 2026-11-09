@@ -14,6 +14,7 @@ c     ==================================================================
 
 c     == global variables ==
 
+#include "EEPARAMS.h"
 #include "cal.h"
 
 c     == routine arguments ==
@@ -37,6 +38,11 @@ C      choose to disable this condition for negative time:
         posFreq = ABS(freq)
 C-    First determine calendar dates for this and previous time step.
         shTime = myTime - phase
+C-    Apply phase correction only if the phase is smaller than 366 days
+C     = 3162240 seconds, otherwise there can be unexpected results
+C     because of leap years.
+        IF ( usingGregorianCalendar .AND. phase .GT. 31622400. )
+     &       shTime = myTime
         prTime = shTime - step
         CALL CAL_GETDATE( myIter, shTime, thisDate, myThid )
         CALL CAL_GETDATE( myIter, prTime, prevDate, myThid )
@@ -50,6 +56,16 @@ C-    Yearly  Freq:
            time2write = .FALSE.
            IF ( (thisdate(1)-prevdate(1)).GT.5000 ) time2write=.TRUE.
         ENDIF
+C       IF ( time2write) THEN
+C        WRITE(standardMessageUnit,'(A,I8,2F15.1,4I9)')
+C    &        "ML-time2dump=T: ",myiter,mytime,phase,
+C    &        thisdate(1),thisdate(2),prevdate(1),prevdate(2)
+C       ELSE
+C        WRITE(standardMessageUnit,'(A,I8,2F15.1,4I9)')
+C    &        "ML-time2dump=F: ",myiter,mytime,phase,
+C    &        thisdate(1),thisdate(2),prevdate(1),prevdate(2)
+
+C       ENDIF
        ENDIF
       ENDIF
 
