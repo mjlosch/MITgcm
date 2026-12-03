@@ -19,7 +19,6 @@ C     == Global variables ===
 #include "GRID.h"
 #include "DYNVARS.h"
 #include "cost.h"
-#include "ctrl_weights.h"
 #ifdef ALLOW_HFLUXM_CONTROL
 #include "FFIELDS.h"
 #endif

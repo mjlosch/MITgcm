@@ -12,6 +12,7 @@ C     Check dependances with other packages
 #include "PARAMS.h"
 #include "EOS.h"
 #include "LAYERS_SIZE.h"
+#include "LAYERS_P2SHARE.h"
 #include "LAYERS.h"
 
 C     myThid   :: my Thread Id number
@@ -37,6 +38,10 @@ C--   Print out some key parameters :
      &  ' /* number of levels in the fine vertical grid */')
        CALL WRITE_1D_RL( dZZf, NZZ, INDEX_K, 'dZZf =',
      &  ' /* fine vertical grid spacing for isopycnal interp */')
+
+       CALL WRITE_0D_L ( layers_useThermo, INDEX_NONE,
+     &      'layers_useThermo =',
+     &      ' /* use water mass transformation code */')
 
       DO iLa=1,layers_maxNum
        IF ( layers_num(iLa).NE.0 ) THEN
@@ -104,6 +109,21 @@ C-     Check for valid density reference level:
        ENDIF
 
       ENDDO
+
+#ifndef LAYERS_THERMODYNAMICS
+      IF ( layers_useThermo ) THEN
+        WRITE(msgBuf,'(2A)') 'LAYERS_CHECK: ',
+     &    'layers_useThermo=T requires LAYERS_THERMODYNAMICS'
+        CALL PRINT_ERROR( msgBuf, myThid )
+        errCount = errCount + 1
+      ENDIF
+#endif
+      IF ( layers_useThermo .AND. .NOT. useDiagnostics ) THEN
+        WRITE(msgBuf,'(2A)') 'LAYERS_CHECK: ',
+     &    'layers-thermodynamics part requires useDiagnostics=T'
+        CALL PRINT_ERROR( msgBuf, myThid )
+        errCount = errCount + 1
+      ENDIF
 
       IF ( errCount.GE.1 ) THEN
         WRITE(msgBuf,'(A,I3,A)')

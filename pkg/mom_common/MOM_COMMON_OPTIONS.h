@@ -28,13 +28,10 @@ C allow isotropic 3-D Smagorinsky viscosity
 #undef ALLOW_SMAG_3D
 
 C allow full 3D specification of horizontal Laplacian Viscosity
-#define ALLOW_3D_VISCAH
+#undef ALLOW_3D_VISCAH
 
 C allow full 3D specification of horizontal Biharmonic Viscosity
-#define ALLOW_3D_VISCA4
-
-C add some extra increase in viscosity near strait of Gibralta
-#undef MOM_CUSTOMIZED_CODE
+#undef ALLOW_3D_VISCA4
 
 C Compute bottom drag coefficents, following the logarithmic law of the wall,
 C as a function of grid cell thickness and roughness length

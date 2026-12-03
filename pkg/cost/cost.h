@@ -56,6 +56,15 @@ C     tile_fc   :: Final cost function contribution from this tile
      &               ,objf_hflux_tut
      &               ,objf_temp_tut
 #endif
+#ifdef ALLOW_COST_MEAN_SALT
+     &               ,objf_mean_salt
+     &               ,objf_mean_slvl_arc_oc
+     &               ,objf_mean_slvl_arc_coa
+     &               ,objf_sflux_bering
+     &               ,objf_sflux_fram
+     &               ,objf_sflux_barents
+     &               ,objf_sflux_caa
+#endif
 
       _RL  objf_atl  (nSx,nSy)
       _RL  objf_test (nSx,nSy)
@@ -66,6 +75,15 @@ C     tile_fc   :: Final cost function contribution from this tile
 #ifdef ALLOW_COST_HFLUXM
       _RL  objf_hflux_tut (nSx,nSy)
       _RL  objf_temp_tut (nSx,nSy)
+#endif
+#ifdef ALLOW_COST_MEAN_SALT
+      _RL  objf_mean_salt        (nsx,nsy)
+      _RL  objf_mean_slvl_arc_oc (nsx,nsy)
+      _RL  objf_mean_slvl_arc_coa(nsx,nsy)
+      _RL  objf_sflux_bering     (nsx,nsy)
+      _RL  objf_sflux_fram       (nsx,nsy)
+      _RL  objf_sflux_barents    (nsx,nsy)
+      _RL  objf_sflux_caa        (nsx,nsy)
 #endif
 
       common /cost_param_r/
@@ -105,6 +123,15 @@ cph      _RL  objf_state_final (snx,sny,nsx,nsy)
      &                   ,mult_hflux_tut
      &                   ,mult_temp_tut
 #endif
+#ifdef ALLOW_COST_MEAN_SALT
+     &                   ,mult_mean_salt
+     &                   ,mult_mean_slvl_arc_oc
+     &                   ,mult_mean_slvl_arc_coa
+     &                   ,mult_sflux_bering
+     &                   ,mult_sflux_fram
+     &                   ,mult_sflux_barents
+     &                   ,mult_sflux_caa
+#endif
 
       _RL  mult_atl
       _RL  mult_test
@@ -120,6 +147,15 @@ cph      _RL  objf_state_final (snx,sny,nsx,nsy)
 #ifdef ALLOW_COST_HFLUXM
       _RL  mult_hflux_tut
       _RL  mult_temp_tut
+#endif
+#ifdef ALLOW_COST_MEAN_SALT
+      _RL  mult_mean_salt
+      _RL  mult_mean_slvl_arc_oc
+      _RL  mult_mean_slvl_arc_coa
+      _RL  mult_sflux_bering
+      _RL  mult_sflux_fram
+      _RL  mult_sflux_barents
+      _RL  mult_sflux_caa
 #endif
 
 #ifdef ALLOW_COST_TEST

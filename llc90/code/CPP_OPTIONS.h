@@ -89,10 +89,6 @@ C o Include/exclude AdamsBashforth-3rd-Order code
 
 C-- Model formulation options:
 
-C o Allow/exclude "Exact Convervation" of fluid in Free-Surface formulation
-C   that ensures that d/dt(eta) is exactly equal to - Div.Transport
-#define EXACT_CONSERV
-
 C o Allow the use of Non-Linear Free-Surface formulation
 C   this implies that surface thickness (hFactors) vary with time
 #define NONLIN_FRSURF

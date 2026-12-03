@@ -18,7 +18,6 @@ C     == Global variables ===
 #include "PARAMS.h"
 #include "GRID.h"
 #include "cost.h"
-#include "ctrl_weights.h"
 
 C     ======== Routine arguments ======================
 C     myThid - Thread number for this instance of the routine.

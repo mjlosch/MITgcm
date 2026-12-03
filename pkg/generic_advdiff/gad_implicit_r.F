@@ -21,6 +21,9 @@ C     == Global data ==
 #include "GRID.h"
 #include "SURFACE.h"
 #include "GAD.h"
+#ifdef ALLOW_LAYERS
+# include "LAYERS_P2SHARE.h"
+#endif
 
 C !INPUT/OUTPUT PARAMETERS:
 C == Routine Arguments ==
@@ -288,9 +291,15 @@ C--   Set diagnostic suffix for the current tracer
         diagName = 'DFrI'//diagSufx
         diagDif = implicitDiffusion
         IF ( diagDif ) diagDif = DIAGNOSTICS_IS_ON(diagName,myThid)
+#ifdef ALLOW_LAYERS
+     &                      .OR. layers_useThermo
+#endif
         diagName = 'ADVr'//diagSufx
         diagAdv = implicitAdvection
         IF ( diagAdv ) diagAdv = DIAGNOSTICS_IS_ON(diagName,myThid)
+#ifdef ALLOW_LAYERS
+     &                      .OR. layers_useThermo
+#endif
 
         IF ( diagDif .OR. diagAdv ) THEN
          DO j=1-OLy,sNy+OLy
@@ -305,11 +314,7 @@ C--      start diagnostics k loop
             DO j=jMin,jMax
              DO i=iMin,iMax
                df(i,j) =
-cc#ifdef ALLOW_AUTODIFF_OPENAD
-cc     &             -rA(i,j,bi,bj)%v
-cc#else
      &             -rA(i,j,bi,bj)*deepFac2F(k)*rhoFacF(k)
-cc#endif
      &            * kappaRX(i,j,k)*recip_drC(k)*rkSign
      &            * (gTracer(i,j,k) - gTracer(i,j,k-1))
      &            * maskC(i,j,k,bi,bj)
@@ -331,7 +336,7 @@ C         since skipping k=1 DIAGNOSTICS_FILL call.
            CALL DIAGNOSTICS_FILL(df,diagName, k,1, 2,bi,bj, myThid)
            IF ( k.EQ.2 ) CALL DIAGNOSTICS_COUNT(diagName,bi,bj,myThid)
 #ifdef ALLOW_LAYERS
-           IF ( useLayers ) THEN
+           IF ( layers_useThermo ) THEN
              CALL LAYERS_FILL( df, tracerIdentity, 'DFR',
      &                           k, 1, 2,bi,bj, myThid )
            ENDIF
@@ -417,19 +422,15 @@ C--    use current hFac (consistent with solver matrix)
            DO j=jMin,jMax
             DO i=iMin,iMax
               flx(i,j) = flx(i,j)
-cc#ifdef ALLOW_AUTODIFF_OPENAD
-cc     &                - rkSign*div(i,j)*rA(i,j,bi,bj)%v/deltaTLev(k)
-cc#else
      &                - rkSign*div(i,j)*rA(i,j,bi,bj)
      &                        *deepFac2C(k)*rhoFacC(k)/deltaTLev(k)
-cc#endif
               af(i,j) = flx(i,j) - df(i,j)
             ENDDO
            ENDDO
            diagName = 'ADVr'//diagSufx
            CALL DIAGNOSTICS_FILL(af,diagName, k,1, 2,bi,bj, myThid)
 #ifdef ALLOW_LAYERS
-           IF ( useLayers ) THEN
+           IF ( layers_useThermo ) THEN
              CALL LAYERS_FILL(af,tracerIdentity,'AFR',
      &                            k,1,2,bi,bj,myThid)
            ENDIF

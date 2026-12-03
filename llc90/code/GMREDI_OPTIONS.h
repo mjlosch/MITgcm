@@ -10,11 +10,6 @@ C Use this file for selecting options within the GM/Redi package
 #ifdef ALLOW_GMREDI
 C     Package-specific Options & Macros go here
 
-C ECCO4v5
-C initialize KapGM and KapRedi from a file
-C#define ALLOW_KAPGM_3DFILE
-C#define ALLOW_KAPREDI_3DFILE
-
 C Designed to simplify the Ajoint code:
 #define GMREDI_WITH_STABLE_ADJOINT
 
@@ -25,13 +20,13 @@ C -- exclude the clipping/tapering part of the code that is not used
 #undef GM_EXCLUDE_TAPERING
 #define GM_EXCLUDE_SUBMESO
 
+C Allows to read-in background 3-D Redi and GM diffusivity coefficients
+C Note: need these to be defined for use as control (pkg/ctrl) parameters
+#define GM_READ_K3D_REDI
+#define GM_READ_K3D_GM
+
 C This allows to use Visbeck et al formulation to compute K_GM+Redi
 #define GM_VISBECK_VARIABLE_K
-C ECCO4v5
-C#undef GM_VISBECK_VARIABLE_K
-C Use old calculation (before 2007/05/24) of Visbeck etal K_GM+Redi
-C (which depends on tapering scheme)
-#undef OLD_VISBECK_CALC
 
 C This allows the leading diagonal (top two rows) to be non-unity
 C (a feature required when tapering adiabatically).

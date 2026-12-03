@@ -11,6 +11,7 @@ C     Read LAYERS parameters from data file.
 #include "EEPARAMS.h"
 #include "PARAMS.h"
 #include "LAYERS_SIZE.h"
+#include "LAYERS_P2SHARE.h"
 #include "LAYERS.h"
 
 C     INPUT PARAMETERS:
@@ -39,7 +40,14 @@ C---+----1----+----2----+----3----+----4----+----5----+----6----+----7-|--+----|
       NAMELIST /LAYERS_PARM01/
      &       layers_G, layers_taveFreq, layers_diagFreq,
      &       LAYER_nb, layers_kref, useBOLUS, layers_bolus,
+     &       layers_useThermo,
      &       layers_name, layers_bounds, layers_krho
+
+      _BEGIN_MASTER(myThid)
+C     layers_useThermo (in LAYERS_P2SHARE.h) is also used outside pkg/layers
+C     so needs to be set even if useLayers=F (therefore before the next block)
+      layers_useThermo = .FALSE.
+      _END_MASTER(myThid)
 
       IF ( .NOT.useLayers ) THEN
 C-    pkg LAYERS is not used
@@ -56,7 +64,7 @@ C     print a (weak) warning if data.layers is found
       layers_taveFreq = UNSET_RL
 
 C--   Default values for LAYERS
-
+c     layers_useThermo = .FALSE.
       layers_diagFreq = dumpFreq
 C     The MNC stuff is not working yet
       layers_MNC = .FALSE.
@@ -238,7 +246,7 @@ C     Fix to avoid running without getting any output:
 C--   Everyone else must wait for the parameters to be loaded
       _BARRIER
 
-#endif /* ALLOW_MYPACKAGE */
+#endif /* ALLOW_LAYERS */
 
       RETURN
       END

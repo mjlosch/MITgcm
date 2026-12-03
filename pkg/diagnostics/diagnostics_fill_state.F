@@ -25,6 +25,9 @@ C     == Global variables ===
 #ifdef ALLOW_GENERIC_ADVDIFF
 # include "GAD.h"
 #endif
+#ifdef ALLOW_LAYERS
+# include "LAYERS_P2SHARE.h"
+#endif
 
 C     !INPUT/OUTPUT PARAMETERS:
 C     == Routine arguments ==
@@ -257,15 +260,27 @@ C---+----1----+----2----+----3----+----4----+----5----+----6----+----7-|--+----|
         IF ( DIAGNOSTICS_IS_ON('WVELTH  ',myThid) ) THEN
          DO bj = myByLo(myThid), myByHi(myThid)
           DO bi = myBxLo(myThid), myBxHi(myThid)
-           DO k=1,Nr
-            km1 = MAX(k-1,1)
-            DO j = 1,sNy
-             DO i = 1,sNx
-               tmpMk(i,j,k,bi,bj) = wVel(i,j,k,bi,bj)*0.5 _d 0
+           IF ( uniformFreeSurfLev ) THEN
+            DO k=1,Nr
+             km1 = MAX(k-1,1)
+             DO j = 1,sNy
+              DO i = 1,sNx
+               tmpMk(i,j,k,bi,bj) = wVel(i,j,k,bi,bj)*halfRL
      &                  *(theta(i,j,k,bi,bj)+theta(i,j,km1,bi,bj))
+              ENDDO
              ENDDO
             ENDDO
-           ENDDO
+           ELSE
+            DO k=1,Nr
+             DO j = 1,sNy
+              DO i = 1,sNx
+               km1 = MAX( k-1, MIN(kSurfC(i,j,bi,bj),Nr) )
+               tmpMk(i,j,k,bi,bj) = wVel(i,j,k,bi,bj)*halfRL
+     &                  *(theta(i,j,k,bi,bj)+theta(i,j,km1,bi,bj))
+              ENDDO
+             ENDDO
+            ENDDO
+           ENDIF
           ENDDO
          ENDDO
          CALL DIAGNOSTICS_FILL(tmpMk,'WVELTH  ',0,Nr,0,1,1,myThid)
@@ -306,15 +321,27 @@ C---+----1----+----2----+----3----+----4----+----5----+----6----+----7-|--+----|
         IF ( DIAGNOSTICS_IS_ON('WVELSLT ',myThid) ) THEN
          DO bj = myByLo(myThid), myByHi(myThid)
           DO bi = myBxLo(myThid), myBxHi(myThid)
-           DO k=1,Nr
-            km1 = MAX(k-1,1)
-            DO j = 1,sNy
-             DO i = 1,sNx
-               tmpMk(i,j,k,bi,bj) = wVel(i,j,k,bi,bj)*0.5 _d 0
+           IF ( uniformFreeSurfLev ) THEN
+            DO k=1,Nr
+             km1 = MAX(k-1,1)
+             DO j = 1,sNy
+              DO i = 1,sNx
+               tmpMk(i,j,k,bi,bj) = wVel(i,j,k,bi,bj)*halfRL
      &                  *(salt(i,j,k,bi,bj)+salt(i,j,km1,bi,bj))
+              ENDDO
              ENDDO
             ENDDO
-           ENDDO
+           ELSE
+            DO k=1,Nr
+             DO j = 1,sNy
+              DO i = 1,sNx
+               km1 = MAX( k-1, MIN(kSurfC(i,j,bi,bj),Nr) )
+               tmpMk(i,j,k,bi,bj) = wVel(i,j,k,bi,bj)*halfRL
+     &                  *(salt(i,j,k,bi,bj)+salt(i,j,km1,bi,bj))
+              ENDDO
+             ENDDO
+            ENDDO
+           ENDIF
           ENDDO
          ENDDO
          CALL DIAGNOSTICS_FILL(tmpMk,'WVELSLT ',0,Nr,0,1,1,myThid)
@@ -387,7 +414,11 @@ C     (next fill for these diagnostics will NOT allow counter to be incremented)
         CALL DIAGNOSTICS_SCALE_FILL( vVel, tmpFac, 1,
      &                              'TOTVTEND',0,Nr,0,1,1,myThid )
 
-        IF ( DIAGNOSTICS_IS_ON('TOTTTEND',myThid) ) THEN
+        IF ( DIAGNOSTICS_IS_ON('TOTTTEND',myThid)
+#ifdef ALLOW_LAYERS
+     &     .OR. layers_useThermo
+#endif
+     &     ) THEN
          DO bj = myByLo(myThid), myByHi(myThid)
           DO bi = myBxLo(myThid), myBxHi(myThid)
            DO k=1,Nr
@@ -402,13 +433,17 @@ C     (next fill for these diagnostics will NOT allow counter to be incremented)
          ENDDO
          CALL DIAGNOSTICS_FILL(tmpMk,'TOTTTEND',0,Nr,0,1,1,myThid)
 #ifdef ALLOW_LAYERS
-         IF ( useLayers ) THEN
-           CALL LAYERS_FILL(tmpMk,1,'TOT',0,Nr,0,1,1,myThid)
+         IF ( layers_useThermo ) THEN
+          CALL LAYERS_FILL(tmpMk,1,'TOT',0,Nr,0,1,1,myThid)
          ENDIF
 #endif /* ALLOW_LAYERS */
         ENDIF
 
-        IF ( DIAGNOSTICS_IS_ON('TOTSTEND',myThid) ) THEN
+        IF ( DIAGNOSTICS_IS_ON('TOTSTEND',myThid)
+#ifdef ALLOW_LAYERS
+     &     .OR. layers_useThermo
+#endif
+     &     ) THEN
          DO bj = myByLo(myThid), myByHi(myThid)
           DO bi = myBxLo(myThid), myBxHi(myThid)
            DO k=1,Nr
@@ -423,8 +458,8 @@ C     (next fill for these diagnostics will NOT allow counter to be incremented)
          ENDDO
          CALL DIAGNOSTICS_FILL(tmpMk,'TOTSTEND',0,Nr,0,1,1,myThid)
 #ifdef ALLOW_LAYERS
-         IF ( useLayers ) THEN
-           CALL LAYERS_FILL(tmpMk,2,'TOT',0,Nr,0,1,1,myThid)
+         IF ( layers_useThermo ) THEN
+          CALL LAYERS_FILL(tmpMk,2,'TOT',0,Nr,0,1,1,myThid)
          ENDIF
 #endif /* ALLOW_LAYERS */
         ENDIF
@@ -612,15 +647,27 @@ C---+----1----+----2----+----3----+----4----+----5----+----6----+----7-|--+----|
         IF ( DIAGNOSTICS_IS_ON('WTHMASS ',myThid) ) THEN
          DO bj = myByLo(myThid), myByHi(myThid)
           DO bi = myBxLo(myThid), myBxHi(myThid)
-           DO k=1,Nr
-            km1 = MAX(k-1,1)
-            DO j = 1,sNy
-             DO i = 1,sNx
-               tmpMk(i,j,k,bi,bj) = wVel(i,j,k,bi,bj)*0.5 _d 0
+           IF ( uniformFreeSurfLev ) THEN
+            DO k=1,Nr
+             km1 = MAX(k-1,1)
+             DO j = 1,sNy
+              DO i = 1,sNx
+               tmpMk(i,j,k,bi,bj) = wVel(i,j,k,bi,bj)*halfRL
      &                  *(theta(i,j,k,bi,bj)+theta(i,j,km1,bi,bj))
+              ENDDO
              ENDDO
             ENDDO
-           ENDDO
+           ELSE
+            DO k=1,Nr
+             DO j = 1,sNy
+              DO i = 1,sNx
+               km1 = MAX( k-1, MIN(kSurfC(i,j,bi,bj),Nr) )
+               tmpMk(i,j,k,bi,bj) = wVel(i,j,k,bi,bj)*halfRL
+     &                  *(theta(i,j,k,bi,bj)+theta(i,j,km1,bi,bj))
+              ENDDO
+             ENDDO
+            ENDDO
+           ENDIF
           ENDDO
          ENDDO
          CALL DIAGNOSTICS_FILL(tmpMk,'WTHMASS ',0,Nr,0,1,1,myThid)
@@ -663,15 +710,27 @@ C---+----1----+----2----+----3----+----4----+----5----+----6----+----7-|--+----|
         IF ( DIAGNOSTICS_IS_ON('WSLTMASS',myThid) ) THEN
          DO bj = myByLo(myThid), myByHi(myThid)
           DO bi = myBxLo(myThid), myBxHi(myThid)
-           DO k=1,Nr
-            km1 = MAX(k-1,1)
-            DO j = 1,sNy
-             DO i = 1,sNx
-               tmpMk(i,j,k,bi,bj) = wVel(i,j,k,bi,bj)*0.5 _d 0
+           IF ( uniformFreeSurfLev ) THEN
+            DO k=1,Nr
+             km1 = MAX(k-1,1)
+             DO j = 1,sNy
+              DO i = 1,sNx
+               tmpMk(i,j,k,bi,bj) = wVel(i,j,k,bi,bj)*halfRL
      &                  *(salt(i,j,k,bi,bj)+salt(i,j,km1,bi,bj))
+              ENDDO
              ENDDO
             ENDDO
-           ENDDO
+           ELSE
+            DO k=1,Nr
+             DO j = 1,sNy
+              DO i = 1,sNx
+               km1 = MAX( k-1, MIN(kSurfC(i,j,bi,bj),Nr) )
+               tmpMk(i,j,k,bi,bj) = wVel(i,j,k,bi,bj)*halfRL
+     &                  *(salt(i,j,k,bi,bj)+salt(i,j,km1,bi,bj))
+              ENDDO
+             ENDDO
+            ENDDO
+           ENDIF
           ENDDO
          ENDDO
          CALL DIAGNOSTICS_FILL(tmpMk,'WSLTMASS',0,Nr,0,1,1,myThid)
@@ -695,7 +754,11 @@ C     (previous fill for these diagnostics DID allow counter to be incremented)
          ENDDO
         ENDDO
 
-        IF ( DIAGNOSTICS_IS_ON('TOTTTEND',myThid) ) THEN
+        IF ( DIAGNOSTICS_IS_ON('TOTTTEND',myThid)
+#ifdef ALLOW_LAYERS
+     &     .OR. layers_useThermo
+#endif
+     &     ) THEN
          DO bj = myByLo(myThid), myByHi(myThid)
           DO bi = myBxLo(myThid), myBxHi(myThid)
            DO k=1,Nr
@@ -708,15 +771,19 @@ C     (previous fill for these diagnostics DID allow counter to be incremented)
            ENDDO
            CALL DIAGNOSTICS_FILL(tmpMk,'TOTTTEND',0,Nr,-1,bi,bj,myThid)
 #ifdef ALLOW_LAYERS
-           IF ( useLayers ) THEN
-             CALL LAYERS_FILL(tmpMk,1,'TOT',0,Nr,-1,bi,bj,myThid)
+           IF ( layers_useThermo ) THEN
+            CALL LAYERS_FILL(tmpMk,1,'TOT',0,Nr,-1,bi,bj,myThid)
            ENDIF
 #endif /* ALLOW_LAYERS */
           ENDDO
          ENDDO
         ENDIF
 
-        IF ( DIAGNOSTICS_IS_ON('TOTSTEND',myThid) ) THEN
+        IF ( DIAGNOSTICS_IS_ON('TOTSTEND',myThid)
+#ifdef ALLOW_LAYERS
+     &     .OR. layers_useThermo
+#endif
+     &     ) THEN
          DO bj = myByLo(myThid), myByHi(myThid)
           DO bi = myBxLo(myThid), myBxHi(myThid)
            DO k=1,Nr
@@ -729,7 +796,7 @@ C     (previous fill for these diagnostics DID allow counter to be incremented)
            ENDDO
            CALL DIAGNOSTICS_FILL(tmpMk,'TOTSTEND',0,Nr,-1,bi,bj,myThid)
 #ifdef ALLOW_LAYERS
-           IF ( useLayers ) THEN
+           IF ( layers_useThermo ) THEN
             CALL LAYERS_FILL(tmpMk,2,'TOT',0,Nr,-1,bi,bj,myThid)
            ENDIF
 #endif /* ALLOW_LAYERS */

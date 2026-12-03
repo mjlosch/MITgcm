@@ -20,8 +20,8 @@ C     == global variables ==
 #include "PARAMS.h"
 #include "GRID.h"
 
-#include "ctrl.h"
-#include "ctrl_weights.h"
+#include "CTRL_SIZE.h"
+#include "CTRL.h"
 #include "cost.h"
 
 C     == routine arguments ==
@@ -69,8 +69,8 @@ C--   Initialize variance (weight) fields.
 #endif
           DO k = 1,Nr
              wunit(k,bi,bj)  = 1. _d 0
-             wtheta(k,bi,bj) = 0. _d 0
-             wsalt(k,bi,bj)  = 0. _d 0
+CML             wtheta(k,bi,bj) = 0. _d 0
+CML             wsalt(k,bi,bj)  = 0. _d 0
           ENDDO
         ENDDO
       ENDDO

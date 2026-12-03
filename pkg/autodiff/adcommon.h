@@ -131,10 +131,6 @@ C Special Care: more forward vars in FWD common block ; check TAF AD-code !
       _RL advwind     (1-OLx:sNx+OLx,1-OLy:sNy+OLy,nSx,nSy)
       COMMON /adexf_atm_wind_r/ aduwind, advwind
 
-# ifdef ALLOW_RUNOFF
-      _RL adrunoff    (1-olx:snx+olx,1-oly:sny+oly,nsx,nsy)
-      common /exf_runoff_r_ad/ adrunoff
-# endif
       _RL adhflux(1-OLx:sNx+OLx,1-OLy:sNy+OLy,nSx,nSy)
       _RL adsflux(1-OLx:sNx+OLx,1-OLy:sNy+OLy,nSx,nSy)
       COMMON /adexf_netflux_r/ adhflux, adsflux
