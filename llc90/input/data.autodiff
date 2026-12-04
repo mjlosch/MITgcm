@@ -11,13 +11,13 @@
 #useGMRediInAdMode = .FALSE.,
 #useSALT_PLUMEinAdMode = .FALSE.,
 # useSmoothCorrel2DinAdMode,
-# inAdExact, SEAICEapproxLevInAd, 
+# inAdExact, SEAICEapproxLevInAd,
  viscFacInAd = 2.,
  viscFacInFw = 1.,
 #
 # SIregFacInAd, SIregFacInFw,
+# this is the default
  useSEAICEinAdMode=.TRUE.,
-#useSEAICEinAdMode=.FALSE.,
- SEAICEuseFREEDRIFTswitchInAd = .TRUE., 
+#SEAICEuseFREEDRIFTswitchInAd = .TRUE.,
 #SEAICEuseDYNAMICSswitchInAd = .TRUE.,
  &

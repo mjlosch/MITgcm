@@ -184,7 +184,7 @@ C     Include code to print residual of nonlinear outer loop of LSR
 
 C     TAF only: Generate a full adjoint of seaice_lsr; involves
 C     additional online storage and increases memory requirements a lot.
-# undef SEAICE_LSR_ADJOINT_ITER
+# define SEAICE_LSR_ADJOINT_ITER
 
 C     Allow using the flexible LSR solver, where the number of non-linear
 C     iteration depends on the residual. Good for when a non-linear
